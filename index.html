@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auta Excel-Niiloa!</title>
+    
+    <meta name="theme-color" content="#f3f7f0">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Auta Excel-Niiloa!">
+    <meta property="og:description" content="Excel-Niilo tarvitsee apuasi löytämään oikeat vastaukset!">
+    <meta property="og:locale" content="fi_FI">
+    <meta property="og:locale:alternate" content="sv_FI">
+    <meta property="og:image" content="/excelniilo/auta_excel_niiloa_og.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="600">
+    <meta property="og:image:alt" content="Auta Excel-Niiloa!">
+    <link rel="icon" href="excel_niilo_favicon.png" type="image/png">
+
+    <!-- Image Preloading -->
+    <link rel="preload" as="image" href="excel_niilo.png">
+    <link rel="preload" as="image" href="oikea_vastaus.png">
+    <link rel="preload" as="image" href="vaara_vastaus.png">
+
+    <!-- Google Fonts: Comic Neue / Chewy -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chewy&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --primary-color: #2e7d32;
+            --accent-color: #4caf50;
+            --text-color: #212121;
+            --card-bg: #f3f7f0;
+            --correct-color: #4caf50;
+            --wrong-color: #f44336;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: start;
+            height: calc(100vh - 40px);
+            //overflow: hidden;
+        }
+
+        .quiz-container {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 600px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            text-align: center;
+            align-content: flex-start;
+            min-height: calc(100vh - 40px);
+        }
+
+        .avatar-area {
+            width: 100%;
+            height: 220px;
+            background: #fff;
+            position: relative;
+            border-bottom: 2px solid var(--primary-color);
+            padding-top: 10px;
+            overflow: hidden;
+        }
+
+        .avatar-bg {
+            width: 100%;
+            height: 100%;
+            max-width: 350px;
+            margin: 0 auto;
+            background-size: cover;
+            background-position: center top;
+            background-repeat: no-repeat;
+            transition: transform 0.3s ease;
+            transform: translateY(10px);
+            overflow: visible;
+        }
+
+        .avatar-bg.bounce {
+            animation: bounce 0.5s ease infinite alternate;
+        }
+
+        /* Leijailevat kysymysmerkit */
+        .question-mark {
+            position: absolute;
+            font-family: 'Chewy', cursive;
+            font-size: 80px;
+            color: var(--primary-color);
+            z-index: 5;
+            pointer-events: none;
+            opacity: 0.6;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        #question-mark-left {
+            top: 25px;
+            left: 25%;
+            animation: float-left 5.5s ease-in-out infinite alternate;
+        }
+
+        #question-mark-right {
+            top: 25px;
+            right: 25%;
+            animation: float-right 6.2s ease-in-out infinite alternate, float-right-slow 25.2s ease-in-out infinite alternate;
+        }
+
+        @keyframes float-left {
+            from { transform: translateY(-15px) rotate(-10deg) scale(1, 1.0); }
+            to { transform: translateY(-50deg) rotate(15deg) scale(0.1, 1.1); }
+        }
+
+        @keyframes float-right-slow {
+            from { transform: translateY(-15deg) rotate(-30deg) scale(0.8, 1.1); }
+            to { transform: translateY(-15px) rotate(-5deg) scale(0.5, 1.0); }
+        }
+
+        @keyframes float-right {
+            from { transform: translateY(0) rotate(15deg) scale(1); }
+            to { transform: translateY(-20px) rotate(5deg) scale(1.1); }
+        }
+
+        /* Dynaamisen puhekuplan tyylit ja animaatio */
+        #speech-bubble {
+            position: absolute;
+            top: 25px;
+            right: 20px;
+            font-family: 'Chewy', cursive;
+            font-size: 32px;
+            color: #ffffff;
+            padding: 6px 16px;
+            border-radius: 12px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+            transform: rotate(10deg);
+            z-index: 10;
+            pointer-events: none;
+            letter-spacing: 1px;
+        }
+
+        .bubble-correct {
+            background-color: var(--accent-color);
+            border: 3px solid var(--primary-color);
+            animation: text-bounce 0.5s ease infinite alternate;
+        }
+
+        .bubble-wrong {
+            background-color: var(--wrong-color);
+            border: 3px solid #b71c1c; /* Tummempi punainen reuna */
+        }
+
+        @keyframes text-bounce {
+            from { transform: translateY(0) rotate(10deg) scale(1); }
+            to { transform: translateY(-10px) rotate(10deg) scale(1.1); }
+        }
+
+        @keyframes bounce {
+            from { transform: translateY(10px) scale(1.0); }
+            to { transform: translateY(0px) scale(1.01); }
+        }
+
+        @keyframes subtle-bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .timer-container {
+            width: 100%;
+            height: 8px;
+            background-color: #e0e0e0;
+            position: relative;
+            opacity: 0; 
+            transition: opacity 0.5s ease;
+        }
+
+        .timer-container.show {
+            opacity: 1;
+        }
+
+        .timer-bar {
+            height: 100%;
+            width: 100%;
+            background-color: var(--correct-color);
+        }
+
+        .content-area {
+            padding: 30px;
+            width: 100%;
+            min-height: 380px; 
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            position: relative;
+        }
+
+        .interactive {
+            cursor: pointer;
+        }
+
+        h1 {
+            font-family: 'Chewy';
+            color: var(--primary-color);
+            font-size: 38px;
+            margin-bottom: 15px;
+            margin-top: 50px;
+            letter-spacing: 1px;
+        }
+
+        .feedback-title {
+            font-family: 'Chewy';
+            font-size: 38px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            margin-top: 20px;
+            pointer-events: none; 
+            letter-spacing: 1px;
+        }
+
+        .instruction {
+            font-size: 16px;
+            color: #666;
+            margin-top: 10px;
+            font-style: italic;
+        }
+
+        .bouncing-instruction {
+            animation: subtle-bounce 1.5s ease-in-out infinite;
+        }
+
+        #skip-instruction {
+            position: absolute;
+            bottom: 30px;
+            width: 100%;
+            text-align: center;
+            margin: 0;
+        }
+
+        #view-question {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100%; 
+        }
+
+        .question-text {
+            font-weight: bold;
+            line-height: 1.5;
+            transition: all 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+            width: 100%;
+            text-align: center;
+            margin: 0;
+            padding: 0 10px;
+        }
+
+        .question-text.centered {
+            transform: translateY(120px) scale(1.1); 
+            color: var(--primary-color);
+        }
+
+        .question-text.top-aligned {
+            transform: translateY(0) scale(1);
+            color: var(--primary-color);
+        }
+
+        .options-container {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            background-color: #ffffff;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            padding: 14px 20px;
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: left;
+            width: 100%;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.4s ease, transform 0.4s ease, background-color 0.2s, color 0.2s;
+            position: relative; 
+            z-index: 10;
+        }
+
+        .btn.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .btn:hover:not(:disabled) {
+            background-color: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .feedback-title.correct {
+            color: var(--correct-color);
+        }
+
+        .feedback-title.wrong {
+            color: var(--wrong-color);
+        }
+
+        .explanation {
+            font-size: 16px;
+            line-height: 1.5;
+            color: #444;
+            margin-top: 10px;
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid var(--primary-color);
+            text-align: left;
+            width: 100%;
+            pointer-events: none; 
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .view-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .score-text {
+            font-size: 20px;
+            margin-bottom: 15px;
+            pointer-events: none;
+        }
+
+        #result-commentary {
+            pointer-events: none;
+        }
+
+        .restart-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 20px;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .restart-btn:hover {
+            background-color: #1b5e20;
+        }
+    
+        @media (min-width: 640px) {
+            body {
+                padding: 20px;
+                background-color: var(--bg-color);
+            }
+            .quiz-container {
+                border-radius: 16px;
+                border: 4px solid var(--primary-color);
+                box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
+                align-items: center;
+                min-height: 380px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container interactive" id="quiz-box">
+        <div class="avatar-area">
+            <div id="question-mark-left" class="question-mark hidden">?</div>
+            <div id="question-mark-right" class="question-mark hidden">?</div>
+            <div id="speech-bubble" class="hidden"></div>
+            <div id="niilo-avatar" class="avatar-bg" style="background-image: url('excel_niilo.png');"></div>
+        </div>
+
+        <div class="timer-container" id="timer-box">
+            <div class="timer-bar" id="timer-bar"></div>
+        </div>
+
+        <!-- The main clickable surface -->
+        <div class="content-area" id="content-surface">
+            
+            <div id="view-start" class="view-container">
+                <h1 style="pointer-events: none; margin-top: 20px;">Auta Excel-Niiloa!</h1>
+                <p style="pointer-events: none; font-size: 16px; line-height: 1.5; margin: 10px 20px 20px 20px;">Excel-Niilo on innoissaan politiikasta, mutta hänellä on joidenkin asioiden kanssa vaikeuksia. Auta Niiloa häntä askarruttavissa poliittisissa kysymyksissä!</p>
+                <p class="instruction bouncing-instruction" style="pointer-events: none;">Klikkaa jatkaaksesi</p>
+            </div>
+
+            <div id="view-question" class="view-container hidden">
+                <p id="active-question-text" class="question-text centered">Kysymys tähän?</p>
+                <div class="options-container" id="options-box"></div>
+                <p id="skip-instruction" class="instruction">Klikkaa jatkaaksesi</p>
+            </div>
+
+            <div id="view-feedback" class="view-container hidden">
+                <div id="feedback-status" class="feedback-title">Oikein!</div>
+                <div id="feedback-explanation" class="explanation"></div>
+                <p class="instruction" style="pointer-events: none; margin-top: 20px;">Klikkaa jatkaaksesi</p>
+            </div>
+
+            <div id="view-result" class="view-container hidden" style="justify-content: flex-start;">
+                <h1 style="margin-top:0; pointer-events: none;">Tulokset</h1>
+                <p class="score-text" id="result-score-text">Sait 0 / 5 oikein.</p>
+                <p id="result-commentary" style="font-weight: 500;"></p>
+                <p class="instruction" style="margin-top: 25px; margin-bottom: 10px; pointer-events: none;"></p>
+                <button class="restart-btn" id="restart-btn">Pelaa uudelleen</button>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const imagesToPreload = ['excel_niilo.png', 'oikea_vastaus.png', 'vaara_vastaus.png'];
+        imagesToPreload.forEach(src => {
+            const img = new Image();
+            img.src = src;
+        });
+
+        const quizData = [
+            {
+                question: "Niilo ajattelee hallituksen luoneen lupaamaansa 100 000 uutta työpaikkaa. Miten työllisyys oikeasti on kehittynyt?",
+                options: [
+                    "-60 000 työllistä",
+                    "+20 000 työllistä",
+                    "+50 000 työllistä"
+                ],
+                correctAnswer: "-60 000 työllistä",
+                explanation: "Orpon hallituksen aikana työllisyys on laskenut voimakkaasti. Luvattujen lisätyöpaikkojen sijaan Suomi on noussut EU:n ykkössijalle työttömyystilastossa."
+            },
+            {
+                question: "Niilo tietää että talous ei ole kasvanut kohta 20 vuoteen, ja syyttää siitä vasemmistoa. Mutta mikä puolue on ollut eniten hallitusvastuussa tänä aikana?",
+                options: [
+                    "Keskusta",
+                    "SDP",
+                    "Kokoomus"
+                ],
+                correctAnswer: "Kokoomus",
+                explanation: "Kokoomus on ollut 2007 lähtien yhtä hallitusta lukuunottamassa aina joko pääministerinä tai valtiovarainministerinä."
+            },
+            {
+                question: "Niilo kannattaa puoluetta joka lupasi \"lopettaa velaksi elämisen\". Orpon hallitus on ottanut tähän mennessä velkaa...",
+                options: [
+                    "20mrd vähemmän kuin Marinin hallitus",
+                    "10mrd vähemmän kuin Marinin hallitus",
+                    "saman verran kuin Marinin hallitus",
+                ],
+                correctAnswer: "saman verran kuin Marinin hallitus",
+                explanation: "Orpon hallitus on ottanut kolmessa vuodessa saman verran velkaa kuin edellinen hallitus koko nelivuotiskaudellaan."
+            },
+            {
+                question: "Niilo ajattelee hallituksen sopeuttaneen 10 miljardin edestä. Paljonko oikea toteutunut nettosopeutus on?",
+                options: [
+                    "3 miljardia",
+                    "9 miljardia",
+                    "11 miljardia"
+                ],
+                correctAnswer: "3 miljardia",
+                explanation: "VTV:n mukaan veronalennukset, heikko työllisyys ja puolustusmenojen kasvu ovat syöneet toteutuneen sopeutuksen murto-osaan hallituksen viestimästä määrästä."
+            },
+            {
+                question: "Niilon mielestä hallituksen veronalennukset kohdistuivat eniten pieni- ja keskituloisiin. Miten veromuutokset todellisuudessa tapahtuivat?",
+                options: [
+                    "Pienituloisimpien verotus kiristyi",
+                    "Kaikkien verotus keventyi saman verran",
+                    "Pienituloisimpien verotus keventyi"
+                ],
+                correctAnswer: "Pienituloisimpien verotus kiristyi",
+                explanation: "Veronkevennykset kohdistuivat voimakkaasti hyvätuloisiin, kun taas kulutusverojen korotukset kiristivät pienituloisten verotusta."
+            }
+        ];
+
+        let introDuration = 5;      
+        let countdownTime = 20;     
+        let feedbackDuration = 20;
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let timerInterval = null;
+        let timerSetupTimeout = null;
+        let animationTimeouts = [];
+        
+        let currentPhase = 'start'; 
+        let clickCooldown = false;
+
+        const avatarElement = document.getElementById('niilo-avatar');
+        const speechBubble = document.getElementById('speech-bubble');
+        const qMarkLeft = document.getElementById('question-mark-left');
+        const qMarkRight = document.getElementById('question-mark-right');
+        const timerBox = document.getElementById('timer-box');
+        const timerBar = document.getElementById('timer-bar');
+        const contentSurface = document.getElementById('content-surface');
+        const quizBox = document.getElementById('quiz-box');
+        
+        const viewStart = document.getElementById('view-start');
+        const viewQuestion = document.getElementById('view-question');
+        const viewFeedback = document.getElementById('view-feedback');
+        const viewResult = document.getElementById('view-result');
+
+        const activeQuestionText = document.getElementById('active-question-text');
+        const optionsBox = document.getElementById('options-box');
+        const skipInstruction = document.getElementById('skip-instruction');
+        
+        const feedbackStatus = document.getElementById('feedback-status');
+        const feedbackExplanation = document.getElementById('feedback-explanation');
+        const resultScoreText = document.getElementById('result-score-text');
+        const resultCommentary = document.getElementById('result-commentary');
+        const restartBtn = document.getElementById('restart-btn');
+
+        quizBox.addEventListener('click', (e) => {
+            if (clickCooldown) return;
+
+            if (e.target.tagName.toLowerCase() === 'button') {
+                return;
+            }
+
+            switch(currentPhase) {
+                case 'start':
+                    startQuiz();
+                    break;
+                case 'intro':
+                    clearAnimations();
+                    transitionToAnswerPhase(false);
+                    break;
+                case 'answer':
+                    break;
+                case 'feedback':
+                    clearAnimations();
+                    goToNextPhase();
+                    break;
+                case 'result':
+                    resetQuiz();
+                    break;
+            }
+        });
+
+        restartBtn.addEventListener('click', (e) => {
+            if (clickCooldown) return;
+            resetQuiz();
+        });
+
+        function setCooldown() {
+            clickCooldown = true;
+            setTimeout(() => {
+                clickCooldown = false;
+            }, 500); 
+        }
+
+        function clearAnimations() {
+            animationTimeouts.forEach(clearTimeout);
+            animationTimeouts = [];
+            clearTimeout(timerSetupTimeout);
+            clearInterval(timerInterval);
+        }
+
+        function runTimer(seconds, callback) {
+            clearAnimations();
+            timerBox.classList.add('show');
+            timerBar.style.transition = 'none'; 
+            timerBar.style.width = '100%';
+            
+            timerSetupTimeout = setTimeout(() => {
+                timerBar.style.transition = 'width 0.1s linear';
+                
+                const updateInterval = 100;
+                const totalSteps = seconds * 1000 / updateInterval;
+                let currentStep = 0;
+
+                timerInterval = setInterval(() => {
+                    currentStep++;
+                    let percentage = 100 - (currentStep / totalSteps * 100);
+                    timerBar.style.width = percentage + '%';
+
+                    if (percentage <= 0) {
+                        clearInterval(timerInterval);
+                        if(callback) callback();
+                    }
+                }, updateInterval);
+            }, 50);
+        }
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            setCooldown();
+            showQuestion();
+        }
+
+        function showQuestion() {
+            currentPhase = 'intro';
+            quizBox.classList.add('interactive'); 
+            
+            hideAllViews();
+            clearAnimations();
+            
+            avatarElement.style.backgroundImage = "url('excel_niilo.png')";
+            avatarElement.classList.remove('bounce');
+            speechBubble.classList.add('hidden');
+            
+            // Kysymysmerkit näkyviin kysymyksen esittelyn ajaksi
+            qMarkLeft.classList.remove('hidden');
+            qMarkRight.classList.remove('hidden');
+            
+            const currentQ = quizData[currentQuestionIndex];
+            
+            activeQuestionText.textContent = currentQ.question;
+            activeQuestionText.className = 'question-text centered';
+            optionsBox.innerHTML = '';
+            
+            viewQuestion.classList.remove('hidden');
+            skipInstruction.classList.remove('hidden');
+
+            runTimer(introDuration, () => {
+                if(currentPhase === 'intro') {
+                    transitionToAnswerPhase(true);
+                }
+            });
+        }
+
+        function transitionToAnswerPhase(animated) {
+            currentPhase = 'answer';
+            quizBox.classList.remove('interactive'); 
+            skipInstruction.classList.add('hidden');
+
+            // Trigger the CSS transition to move the text to the top
+            activeQuestionText.className = 'question-text top-aligned';
+            timerBox.classList.remove('show');
+            
+            const currentQ = quizData[currentQuestionIndex];
+            optionsBox.innerHTML = '';
+            
+            const buttons = [];
+            currentQ.options.forEach(option => {
+                const button = document.createElement('button');
+                button.className = 'btn';
+                button.textContent = option;
+                button.onclick = (e) => {
+                    handleAnswerSelect(option);
+                };
+                optionsBox.appendChild(button);
+                buttons.push(button);
+            });
+
+            if (animated) {
+                let t2 = setTimeout(() => {
+                    let delay = 0;
+                    buttons.forEach((btn, index) => {
+                        let t3 = setTimeout(() => {
+                            btn.classList.add('show');
+                        }, index * 200);
+                        animationTimeouts.push(t3);
+                        delay = index * 200;
+                    });
+
+                    let t4 = setTimeout(() => {
+                        runTimer(countdownTime, handleTimeout);
+                    }, delay + 400);
+                    animationTimeouts.push(t4);
+
+                }, 500);
+                animationTimeouts.push(t2);
+            } else {
+                // User clicked to skip. 
+                // Wait 600ms for the question text transition to finish before showing buttons.
+                let tSkip = setTimeout(() => {
+                    buttons.forEach(btn => btn.classList.add('show'));
+                    runTimer(countdownTime, handleTimeout);
+                }, 600); 
+                animationTimeouts.push(tSkip);
+            }
+        }
+
+        function handleAnswerSelect(selectedOption) {
+            if(currentPhase !== 'answer') return;
+            clearAnimations();
+            timerBox.classList.remove('show');
+            const currentQ = quizData[currentQuestionIndex];
+            const isCorrect = (selectedOption === currentQ.correctAnswer);
+            showFeedback(isCorrect, false);
+        }
+
+        function handleTimeout() {
+            if(currentPhase !== 'answer') return;
+            clearAnimations();
+            timerBox.classList.remove('show');
+            showFeedback(false, true);
+        }
+
+        function showFeedback(isCorrect, isTimeout) {
+            currentPhase = 'feedback';
+            quizBox.classList.add('interactive');
+            setCooldown(); 
+            
+            hideAllViews();
+            viewFeedback.classList.remove('hidden');
+
+            // Kysymysmerkit piilotetaan kun saadaan palaute
+            qMarkLeft.classList.add('hidden');
+            qMarkRight.classList.add('hidden');
+            
+            const currentQ = quizData[currentQuestionIndex];
+            
+            if (isCorrect) {
+                score++;
+                avatarElement.style.backgroundImage = "url('oikea_vastaus.png')";
+                avatarElement.classList.add('bounce');
+                
+                speechBubble.textContent = "Kiitos!";
+                speechBubble.classList.remove('hidden', 'bubble-wrong');
+                speechBubble.classList.add('bubble-correct');
+                
+                feedbackStatus.textContent = "Oikein!";
+                feedbackStatus.className = "feedback-title correct";
+                feedbackExplanation.textContent = currentQ.explanation;
+            } else {
+                avatarElement.style.backgroundImage = "url('vaara_vastaus.png')";
+                avatarElement.classList.remove('bounce');
+                
+                speechBubble.textContent = "Voi ei";
+                speechBubble.classList.remove('hidden', 'bubble-correct');
+                speechBubble.classList.add('bubble-wrong');
+                
+                if (isTimeout) {
+                    feedbackStatus.textContent = "Aika loppui";
+                } else {
+                    feedbackStatus.textContent = "Väärin";
+                }
+                
+                feedbackStatus.className = "feedback-title wrong";
+                feedbackExplanation.innerHTML = `<strong>Oikea vastaus:</strong> ${currentQ.correctAnswer}<br><br>${currentQ.explanation}`;
+            }
+
+            runTimer(feedbackDuration, () => {
+                if(currentPhase === 'feedback') {
+                    goToNextPhase();
+                }
+            });
+        }
+
+        function goToNextPhase() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            currentPhase = 'result';
+            quizBox.classList.add('interactive');
+            setCooldown();
+            
+            hideAllViews();
+            viewResult.classList.remove('hidden');
+
+            qMarkLeft.classList.add('hidden');
+            qMarkRight.classList.add('hidden');
+            
+            resultScoreText.textContent = `Sait ${score} / ${quizData.length} oikein.`;
+            
+            if (score >= quizData.length / 2) {
+                avatarElement.style.backgroundImage = "url('oikea_vastaus.png')";
+                
+                speechBubble.textContent = "Kiitos!";
+                speechBubble.classList.remove('hidden', 'bubble-wrong');
+                speechBubble.classList.add('bubble-correct');
+
+                resultCommentary.textContent = "Excel-Niilo on nyt paljon viisaampi, kiitos sinun!";
+                resultCommentary.style.color = "var(--primary-color)";
+            } else {
+                avatarElement.style.backgroundImage = "url('vaara_vastaus.png')";
+                
+                speechBubble.textContent = "Voi ei";
+                speechBubble.classList.remove('hidden', 'bubble-correct');
+                speechBubble.classList.add('bubble-wrong');
+
+                resultCommentary.textContent = "Ei se ihan nappiin mennyt. Mutta älä lannistu, nämä asiat ovat vaikeita ministereillekin!";
+                resultCommentary.style.color = "var(--wrong-color)";
+            }
+        }
+
+        function hideAllViews() {
+            viewStart.classList.add('hidden');
+            viewQuestion.classList.add('hidden');
+            viewFeedback.classList.add('hidden');
+            viewResult.classList.add('hidden');
+        }
+
+        function resetQuiz() {
+            currentPhase = 'start';
+            quizBox.classList.add('interactive');
+            setCooldown();
+            
+            clearAnimations();
+            currentQuestionIndex = 0;
+            score = 0;
+            avatarElement.style.backgroundImage = "url('excel_niilo.png')";
+            avatarElement.classList.remove('bounce');
+            speechBubble.classList.add('hidden');
+            qMarkLeft.classList.add('hidden');
+            qMarkRight.classList.add('hidden');
+            timerBox.classList.remove('show');
+            hideAllViews();
+            viewStart.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
